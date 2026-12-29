@@ -127,6 +127,10 @@ function categoryScreen(method, master, recent, index, showRecent) {
   </section>`;
 }
 
+export function copyFields(source, date = today()) {
+  return { ...recordFields(source, amountOf(source)), date };
+}
+
 function detailsScreen(draft, editing, groups) {
   const { method, category, subcategory, date, amount, addTemplate, group, newGroup, defaultDay } = draft;
   const formatted = yen(amount);
@@ -169,6 +173,7 @@ function detailsScreen(draft, editing, groups) {
     </div>
     <div class="entry-save-actions">
       ${editing ? `<button data-entry="delete">${icon('trash', 20)} 削除</button>` : ''}
+      ${editing ? `<button data-entry="copy">${icon('copy', 20)} コピー</button>` : ''}
       <button class="primary" data-entry="save">${editing ? '更新' : '保存'}</button>
     </div>
   </section>`;
@@ -232,7 +237,8 @@ export function openEntry({
   const listen = (name, fn) => root.addEventListener(name, fn, { signal: events.signal });
   const find = selector => root.querySelector(selector);
   const scroll = () => find('.entry-scroll').scrollTop;
-  const draft = {
+  let originalDraft;
+  let draft = {
     method: record?.method || 'payment', category: record?.category || '',
     subcategory: record?.subcategory || '', memo: record?.memo || '', date: record?.date || date || today(),
     amount: record ? amountOf(record) : 0, expression: record ? String(amountOf(record)) : '',
@@ -270,6 +276,9 @@ export function openEntry({
       Object.assign(draft, amountSnapshot);
       amountSnapshot = null;
       page = manual = 'details';
+    } else if (page === 'details' && originalDraft) {
+      draft = originalDraft;
+      originalDraft = null;
     } else if (page === 'details' && !record) {
       page = manual = 'amount';
     } else {
@@ -281,14 +290,14 @@ export function openEntry({
 
   function render(position = 0) {
     clearTimeout(eraseTimer);
-    let title = record ? '明細の編集' : '新規入力';
+    let title = originalDraft ? '明細のコピー' : record ? '明細の編集' : '新規入力';
     let body;
     if (page === 'categories') {
       title = categoryIndex >= 0 ? '内訳の選択' : 'カテゴリの選択';
       body = categoryScreen(pickerMethod, categories[pickerMethod], recent, categoryIndex, showRecent ?? recent.length > 0);
     } else if (page === 'details') {
       if (!record) title = '入力内容の確認';
-      body = detailsScreen(draft, !!record, [...new Set(templates.map(t => t.groupName).filter(Boolean))]);
+      body = detailsScreen(draft, !!record && !originalDraft, [...new Set(templates.map(t => t.groupName).filter(Boolean))]);
     } else if (page === 'batch') {
       body = batchScreen(groups, reloading);
     } else {
@@ -381,7 +390,8 @@ export function openEntry({
       if (!find('[name="defaultDay"]').reportValidity()) return;
       template = { ...fields, groupName, enabled: true, defaultDay: Number(draft.defaultDay) || null };
     }
-    if (onSubmit({ ...record, ...fields, date: draft.date }, template)) close();
+    const source = originalDraft ? undefined : record;
+    if (onSubmit({ ...source, ...fields, date: draft.date }, template, source)) close();
   }
 
   async function reload() {
@@ -465,6 +475,15 @@ export function openEntry({
       case 'sub': {
         const c = categories.payment[categoryIndex];
         choose(c.name, c.subcategories[i]);
+        break;
+      }
+      case 'copy': {
+        originalDraft = draft;
+        const copy = copyFields(record);
+        const amount = amountOf(copy);
+        draft = { ...copy, amount, expression: String(amount), addTemplate: false,
+          group: '', newGroup: '', defaultDay: '' };
+        render();
         break;
       }
       case 'save': save(); break;

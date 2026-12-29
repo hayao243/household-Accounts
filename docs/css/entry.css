@@ -250,14 +250,15 @@
 .entry-save-actions { display: flex; gap: 12px; margin-top: 20px; }
 .entry-save-actions button { min-height: 50px; }
 .entry-save-actions .primary { flex: 1; }
-#entry [data-entry=delete] {
+#entry :is([data-entry=delete], [data-entry=copy]) {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   width: 30%;
-  color: var(--red);
+  color: var(--blue);
 }
+#entry [data-entry=delete] { color: var(--red); }
 
 /* 一括登録 */
 .entry-batch { padding-top: 5px; }

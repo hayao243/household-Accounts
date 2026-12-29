@@ -19,6 +19,7 @@ const themes = new Map([
 ]);
 
 const paths = {
+  copy: 'M8 8h12v14H8zM4 17H3V2h12v2',
   back: 'M20 12H4m7-7-7 7 7 7',
   'chevron-left': 'm14.5 6-6 6 6 6',
   'chevron-right': 'm9.5 6 6 6-6 6',

@@ -1,7 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { calculateYen, appendKey } from '../docs/js/utils/calc.js';
-import { batchRecords, expandTemplates, recentCategories } from '../docs/js/views/entry-modal.js';
+import { batchRecords, copyFields, expandTemplates, recentCategories } from '../docs/js/views/entry-modal.js';
+
+test('支出と収入を別の日にコピーしても元の行と管理情報を引き継がない', () => {
+  for (const method of ['payment', 'income']) {
+    const fields = {method, category:'テスト', subcategory:method === 'income' ? '-' : '内訳',
+      memo:'メモ', income:method === 'income' ? 200 : 0, expense:method === 'payment' ? 100 : 0};
+    const source = Object.freeze({...fields, date:'2026-12-31', id:'old', updated_at:'old', deleted:false});
+    assert.deepEqual(copyFields(source, '2027-01-01'), {...fields, date:'2027-01-01'});
+  }
+});
 
 test('電卓は掛け算・割り算を優先し、同順位なら左から計算する', () => {
   assert.equal(calculateYen('1200＋35×3−210÷2'), 1200);

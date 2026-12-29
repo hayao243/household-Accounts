@@ -315,11 +315,11 @@ function entry(date, record) {
   entryBack = openEntry({
     date, record, categories:store.meta.categories, templates:store.meta.templates,
     records:[...store.years.keys()].flatMap(y => store.records(y)),
-    onSubmit(input, template) {
+    onSubmit(input, template, source) {
       if (Array.isArray(input)) return write('createRecordsBatch', {records:input}, [], input);
-      if (record) {
-        const payload = {...input, oldYear:yearOf(record), expectedUpdatedAt:record.updated_at};
-        return write('updateRecord', payload, [record], [input], template);
+      if (source) {
+        const payload = {...input, oldYear:yearOf(source), expectedUpdatedAt:source.updated_at};
+        return write('updateRecord', payload, [source], [input], template);
       }
       return write('createRecord', input, [], [input], template);
     },
