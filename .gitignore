@@ -1,0 +1,20 @@
+node_modules/
+.clasp*.json
+.clasprc.json
+.env
+.env.*
+*.log
+*.csv
+*.xlsx
+*.tsv
+*.pem
+*.key
+credentials*.json
+secrets*.json
+.tmp/
+.DS_Store
+Thumbs.db
+
+# 開発用プロンプト
+Geminiに投げたプロンプト.txt
+実装用プロンプト.md

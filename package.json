@@ -1,0 +1,12 @@
+{
+  "name": "household-accounts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-gas-html.mjs",
+    "test": "node --test",
+    "preview": "node scripts/preview.mjs"
+  },
+  "engines": { "node": ">=20" }
+}
